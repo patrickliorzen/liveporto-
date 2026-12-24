@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>patricklior.my.id — Live Cloud Visitor Dashboard</title>
+
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0b0f19',
+                        card: '#111827',
+                        cardHover: '#161f33',
+                        borderDark: '#1f2937',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            70% { transform: scale(2.1); opacity: 0; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .live-pulse::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: #10b981;
+            animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes cardGlow {
+            0% { border-color: rgba(16, 185, 129, 0.85); box-shadow: 0 0 24px rgba(16, 185, 129, 0.25); transform: translateY(-1px); }
+            100% { border-color: #1f2937; box-shadow: none; transform: translateY(0); }
+        }
+        .metric-updated {
+            animation: cardGlow 0.9s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-slate-100 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200">
+    <!-- Loader Zen -->
+    <div id="zen-loader" role="status" aria-label="Memuat dashboard">
+        <style>
+            #zen-loader{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(circle at 50% 44%,#10261f 0,#0b0f19 55%);transition:opacity .6s,visibility .6s,transform .6s}
+            #zen-loader.done{opacity:0;visibility:hidden;transform:scale(1.08)}
+            #zen-loader svg{width:min(210px,58vw);overflow:visible}
+            #zen-loader path,#zen-loader circle.d{fill:none;stroke-linecap:round;stroke-linejoin:round}
+            #zen-loader .enso{stroke:url(#zg);stroke-width:9;stroke-dasharray:100;stroke-dashoffset:100;animation:zdraw 1.4s cubic-bezier(.6,0,.2,1) forwards}
+            #zen-loader .zn{stroke:#f8fafc;stroke-width:9;stroke-dasharray:100;stroke-dashoffset:100;animation:zdraw .8s .6s ease-out forwards}
+            #zen-loader .orbit{transform-origin:100px 100px;animation:zspin 2.4s linear infinite}
+            #zen-loader .ripple{fill:none;stroke:#10b981;transform-origin:100px 100px;opacity:0;animation:zripple 2.4s ease-out infinite}
+            #zen-loader .name{font:800 30px 'Plus Jakarta Sans',system-ui,sans-serif;color:#f8fafc;letter-spacing:.35em;padding-left:.35em}
+            #zen-loader .sub{font:500 13px Inter,system-ui,sans-serif;color:#94a3b8;margin-top:-14px}
+            #zen-loader .bar{width:170px;height:3px;border-radius:3px;background:#1f2937;overflow:hidden}
+            #zen-loader .bar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#22d3ee);transform-origin:left;animation:zfill 2.2s cubic-bezier(.3,.6,.2,1) both}
+            @keyframes zdraw{to{stroke-dashoffset:0}}
+            @keyframes zspin{to{transform:rotate(360deg)}}
+            @keyframes zripple{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.45);opacity:0}}
+            @keyframes zfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+            @media (prefers-reduced-motion:reduce){#zen-loader *{animation:none!important;stroke-dashoffset:0!important}}
+        </style>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs><linearGradient id="zg" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#6ee7b7"/><stop offset=".55" stop-color="#10b981"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+            <circle class="ripple" cx="100" cy="100" r="78"/>
+            <path class="enso" pathLength="100" d="M140 34C118 20 82 18 56 36C28 55 16 93 28 126C40 162 76 184 114 179C152 174 180 144 182 108C183 88 177 70 166 58"/>
+            <path class="zn" pathLength="100" d="M62 76H100L62 126H100"/>
+            <path class="zn" pathLength="100" d="M118 126V94M118 104C124 92 142 90 142 108V126"/>
+            <g class="orbit"><circle cx="100" cy="6" r="5" fill="#a7f3d0"/></g>
+        </svg>
+        <div class="name">ZEN</div>
+        <div class="sub">Menyiapkan dashboard pengunjung</div>
+        <div class="bar"><i></i></div>
+    </div>
+    <noscript><style>#zen-loader{display:none}</style></noscript>
+    <script>
+        (function () {
+            const start = Date.now();
+            const hide = () => {
+                const el = document.getElementById('zen-loader');
+                if (el) { el.classList.add('done'); setTimeout(() => el.remove(), 700); }
+            };
+            window.addEventListener('load', () => setTimeout(hide, Math.max(0, 2300 - (Date.now() - start))));
+            setTimeout(hide, 6000);
+        })();
+    </script>
+
+
+    <!-- Toast Container -->
+    <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur-md border-b border-borderDark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Title & Live Cloud Sync Badge -->
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0 mt-0.5 sm:mt-0">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1 id="active-site-title" class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">patricklior.my.id</h1>
+                            <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                                <span id="sync-dot" class="relative w-2 h-2 rounded-full bg-emerald-400 live-pulse"></span>
+                                <span id="sync-label">LIVE CLOUD SYNC &bull; Auto-refresh 5d</span>
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">
+                            Server: <span id="server-source-text" class="font-mono text-emerald-400">Menghubungkan...</span> &bull; Update terakhir: <span id="last-updated" class="text-slate-200 font-medium">-</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Controls -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="refreshAllCloudStats(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-cardHover border border-borderDark text-slate-200 transition-all cursor-pointer">
+                        <svg id="refresh-spin" class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                        </svg>
+                        <span>Refresh Sekarang</span>
+                    </button>
+
+                    <button type="button" onclick="downloadDashboardHTML()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white shadow-lg shadow-emerald-600/20 transition-all cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        </svg>
+                        <span>Download dashboard.html</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Website Switcher Tabs (2 Website Online) -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-borderDark rounded-2xl p-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="tab-site-main" onclick="switchSite('main')"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-200"></span>
+                    <span>patricklior.my.id</span>
+                </button>
+                <button type="button" id="tab-site-photo" onclick="switchSite('photo')"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-white hover:bg-cardHover">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                    <span>blog.photography.zn</span>
+                </button>
+            </div>
+            <a id="active-site-link" href="https://patricklior.my.id" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-cyan-400 hover:text-cyan-300 transition-colors self-start sm:self-auto">
+                <span>Buka Website</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+            </a>
+        </section>
+
+        <!-- 4 Top KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <!-- KPI 1: Total Kunjungan -->
+            <div id="kpi-card-total" class="bg-card border border-borderDark rounded-2xl p-5 transition-all">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Kunjungan</span>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="stat-total" class="font-display text-3xl font-extrabold text-white">0</span>
+                    <span class="text-xs text-slate-500">kunjungan</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1.5">Akumulasi seluruh halaman</p>
+            </div>
+
+            <!-- KPI 2: Hari Ini -->
+            <div id="kpi-card-today" class="bg-card border border-borderDark rounded-2xl p-5 transition-all">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Hari Ini</span>
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="stat-today" class="font-display text-3xl font-extrabold text-white">0</span>
+                    <span id="badge-today-date" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300">Hari ini</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1.5">Kemarin: <span id="stat-yesterday" class="text-slate-200 font-semibold">0</span> kunjungan</p>
+            </div>
+
+            <!-- KPI 3: Perangkat Terbanyak -->
+            <div id="kpi-card-device" class="bg-card border border-borderDark rounded-2xl p-5 transition-all">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Perangkat Dominan</span>
+                    <div class="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="stat-top-device" class="font-display text-2xl sm:text-3xl font-extrabold text-white">-</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1.5">
+                    HP: <span id="mini-mobile" class="text-cyan-400 font-semibold">0</span> &bull;
+                    Tablet: <span id="mini-tablet" class="text-violet-400 font-semibold">0</span> &bull;
+                    Laptop: <span id="mini-desktop" class="text-emerald-400 font-semibold">0</span>
+                </p>
+            </div>
+
+            <!-- KPI 4: Halaman Terpopuler -->
+            <div id="kpi-card-page" class="bg-card border border-borderDark rounded-2xl p-5 transition-all">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Halaman Terpopuler</span>
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="stat-top-page" class="font-display text-2xl sm:text-3xl font-extrabold text-white truncate">-</span>
+                </div>
+                <p id="stat-top-page-sub" class="text-xs text-slate-400 mt-1.5">Belum ada halaman dikunjungi</p>
+            </div>
+        </section>
+
+        <!-- 7-Day Trend Chart + Device Distribution -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+            <!-- 7-Day Visitor Trend (Custom SVG + Responsive Bars) -->
+            <div class="lg:col-span-7 bg-card border border-borderDark rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-white">Tren Kunjungan 7 Hari Terakhir</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Data harian langsung dari cloud server (WIB)</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Total 7 Hari: <strong id="sum-7-days">0</strong>
+                    </span>
+                </div>
+
+                <!-- Interactive SVG + Bar Chart Container -->
+                <div id="trend-chart-container" class="w-full pt-2"></div>
+            </div>
+
+            <!-- Device Distribution (HP vs Tablet vs Laptop) -->
+            <div class="lg:col-span-5 bg-card border border-borderDark rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white">Distribusi Perangkat</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Tersinkron otomatis dari semua pengunjung</p>
+                </div>
+
+                <!-- Stacked Progress Bar -->
+                <div class="my-5">
+                    <div class="w-full h-4 rounded-full bg-obsidian border border-borderDark overflow-hidden flex">
+                        <div id="bar-seg-mobile" class="h-full bg-cyan-400 transition-all duration-500" style="width: 0%"></div>
+                        <div id="bar-seg-tablet" class="h-full bg-violet-500 transition-all duration-500" style="width: 0%"></div>
+                        <div id="bar-seg-desktop" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Device Breakdown Rows -->
+                <div class="space-y-3.5">
+                    <div class="p-3 rounded-xl bg-obsidian/70 border border-borderDark flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-cyan-400 shrink-0"></span>
+                            <div>
+                                <p class="text-xs font-semibold text-white">HP / Smartphone</p>
+                                <p class="text-[11px] text-slate-400">Android &amp; iPhone</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p id="dev-mobile-count" class="font-display font-bold text-sm text-white">0</p>
+                            <p id="dev-mobile-pct" class="text-[11px] font-medium text-cyan-400">0%</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-obsidian/70 border border-borderDark flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-violet-500 shrink-0"></span>
+                            <div>
+                                <p class="text-xs font-semibold text-white">Tablet / iPad</p>
+                                <p class="text-[11px] text-slate-400">Layar sedang &amp; sentuh</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p id="dev-tablet-count" class="font-display font-bold text-sm text-white">0</p>
+                            <p id="dev-tablet-pct" class="text-[11px] font-medium text-violet-400">0%</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-obsidian/70 border border-borderDark flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+                            <div>
+                                <p class="text-xs font-semibold text-white">Laptop / Desktop</p>
+                                <p class="text-[11px] text-slate-400">Windows, Mac &amp; Linux</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p id="dev-desktop-count" class="font-display font-bold text-sm text-white">0</p>
+                            <p id="dev-desktop-pct" class="text-[11px] font-medium text-emerald-400">0%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Grid: Browser Breakdown + Top Pages -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Browser Distribution -->
+            <div class="bg-card border border-borderDark rounded-2xl p-5 sm:p-6">
+                <div class="mb-5">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white">Browser Pengunjung</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Rekap browser yang membuka <span id="browser-site-name">patricklior.my.id</span></p>
+                </div>
+                <div id="browser-list" class="space-y-4"></div>
+            </div>
+
+            <!-- Top Pages Breakdown -->
+            <div class="bg-card border border-borderDark rounded-2xl p-5 sm:p-6">
+                <div class="mb-5">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white">Halaman Paling Sering Dibuka</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Distribusi kunjungan per rute halaman website</p>
+                </div>
+                <div id="pages-list" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="pt-2 pb-6 text-center text-xs text-slate-500">
+            Live Cloud Analytics untuk <span id="footer-site-name" class="text-slate-300 font-medium">patricklior.my.id</span> &bull; 100% Real-Time Cloud Sync
+        </footer>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * 100% CLOUD-SYNCED REAL-TIME ANALYTICS ENGINE (DUAL WEBSITE)
+         * ============================================================================
+         */
+        const SITES = {
+            main: {
+                id: 'main',
+                title: 'patricklior.my.id',
+                url: 'https://patricklior.my.id',
+                prefix: 'pl_live_v3_',
+                fallbackNs: 'patricklior-my-id'
+            },
+            photo: {
+                id: 'photo',
+                title: 'blog.photography.zn',
+                url: 'https://patrickliorzen.github.io/blog.photography.zn/',
+                prefix: 'pl_photo_v1_',
+                fallbackNs: 'patricklior-blog-photo'
+            }
+        };
+
+        let activeSiteKey = 'main';
+        const PRIMARY_BASE = 'https://countapi.mileshilliard.com/api/v1';
+        const FALLBACK_BASE = 'https://abacus.jasoncameron.dev';
+
+        let isInitialFetch = true;
+        let activeBackendLabel = 'Menghubungkan...';
+
+        function getWibDateParts(offsetDays = 0) {
+            const now = new Date();
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const wibDate = new Date(utcMs + (7 * 3600000) - (offsetDays * 86400000));
+
+            const year = wibDate.getUTCFullYear();
+            const month = String(wibDate.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(wibDate.getUTCDate()).padStart(2, '0');
+
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+            return {
+                dateStr: `${year}_${month}_${day}`,
+                shortLabel: offsetDays === 0 ? 'Hari Ini' : `${dayNames[wibDate.getUTCDay()]}`,
+                fullLabel: offsetDays === 0
+                    ? `Hari Ini (${wibDate.getUTCDate()} ${monthNames[wibDate.getUTCMonth()]})`
+                    : `${dayNames[wibDate.getUTCDay()]}, ${wibDate.getUTCDate()} ${monthNames[wibDate.getUTCMonth()]}`,
+                isToday: offsetDays === 0
+            };
+        }
+
+        function getLast7Days() {
+            const list = [];
+            for (let i = 6; i >= 0; i--) {
+                list.push(getWibDateParts(i));
+            }
+            return list;
+        }
+
+        function createEmptyState() {
+            return {
+                total: 0,
+                days: getLast7Days().map(d => ({ ...d, count: 0 })),
+                devices: { mobile: 0, tablet: 0, desktop: 0 },
+                browsers: { chrome: 0, safari: 0, firefox: 0, other: 0 },
+                pages: { home: 0, projects: 0, about: 0, contact: 0, other: 0 }
+            };
+        }
+
+        let cloudState = createEmptyState();
+
+        function switchSite(siteKey) {
+            if (!SITES[siteKey] || activeSiteKey === siteKey) return;
+            activeSiteKey = siteKey;
+            isInitialFetch = true;
+
+            const site = SITES[siteKey];
+            document.title = `${site.title} — Live Cloud Visitor Dashboard`;
+            document.getElementById('active-site-title').textContent = site.title;
+            document.getElementById('footer-site-name').textContent = site.title;
+            document.getElementById('browser-site-name').textContent = site.title;
+            document.getElementById('active-site-link').href = site.url;
+
+            const tabMain = document.getElementById('tab-site-main');
+            const tabPhoto = document.getElementById('tab-site-photo');
+            if (siteKey === 'main') {
+                tabMain.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-emerald-600 text-white shadow-md shadow-emerald-600/20';
+                tabPhoto.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-white hover:bg-cardHover';
+            } else {
+                tabPhoto.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-cyan-600 text-white shadow-md shadow-cyan-600/20';
+                tabMain.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-400 hover:text-white hover:bg-cardHover';
+            }
+
+            cloudState = createEmptyState();
+            renderDashboard();
+            refreshAllCloudStats(true);
+        }
+
+        async function fetchWithTimeout(url, timeoutMs = 4500) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
+                clearTimeout(timer);
+                return res;
+            } catch (err) {
+                clearTimeout(timer);
+                throw err;
+            }
+        }
+
+        async function getCloudKey(key) {
+            const site = SITES[activeSiteKey];
+            const cb = `?_t=${Date.now()}`;
+            let primaryVal = null;
+            let fallbackVal = null;
+
+            try {
+                const res = await fetchWithTimeout(`${PRIMARY_BASE}/get/${encodeURIComponent(key)}${cb}`);
+                if (res.status === 404) primaryVal = 0;
+                else if (res.ok) {
+                    const data = await res.json();
+                    const val = Number(data && data.value);
+                    primaryVal = Number.isFinite(val) ? val : 0;
+                }
+            } catch (_) {}
+
+            try {
+                const res = await fetchWithTimeout(`${FALLBACK_BASE}/get/${site.fallbackNs}/${encodeURIComponent(key)}${cb}`);
+                if (res.status === 404) fallbackVal = 0;
+                else if (res.ok) {
+                    const data = await res.json();
+                    const val = Number(data && data.value);
+                    fallbackVal = Number.isFinite(val) ? val : 0;
+                }
+            } catch (_) {}
+
+            if (primaryVal === null && fallbackVal === null) {
+                return { value: null, source: 'offline' };
+            }
+            const maxVal = Math.max(primaryVal || 0, fallbackVal || 0);
+            const source = (primaryVal !== null && fallbackVal !== null) ? 'dual' : (primaryVal !== null ? 'primary' : 'fallback');
+            return { value: maxVal, source };
+        }
+
+        async function refreshAllCloudStats(manual = false) {
+            const spinIcon = document.getElementById('refresh-spin');
+            if (manual && spinIcon) spinIcon.classList.add('animate-spin');
+
+            const site = SITES[activeSiteKey];
+            const PREFIX = site.prefix;
+            const daysMeta = getLast7Days();
+
+            const keysToFetch = [
+                `${PREFIX}total`,
+                ...daysMeta.map(d => `${PREFIX}day_${d.dateStr}`),
+                `${PREFIX}dev_mobile`,
+                `${PREFIX}dev_tablet`,
+                `${PREFIX}dev_desktop`,
+                `${PREFIX}br_chrome`,
+                `${PREFIX}br_safari`,
+                `${PREFIX}br_firefox`,
+                `${PREFIX}br_other`,
+                `${PREFIX}pg_home`,
+                `${PREFIX}pg_projects`,
+                `${PREFIX}pg_about`,
+                `${PREFIX}pg_contact`,
+                `${PREFIX}pg_other`
+            ];
+
+            try {
+                const results = await Promise.all(keysToFetch.map(k => getCloudKey(k)));
+                const onlineResults = results.filter(r => r.source !== 'offline');
+
+                if (onlineResults.length === 0) {
+                    updateSyncStatus(false, 'Offline (Cek Internet)');
+                    if (manual) showToast('Tidak dapat terhubung ke server cloud.', 'error');
+                    return;
+                }
+
+                const usedFallback = onlineResults.some(r => r.source === 'fallback');
+                const usedPrimary = onlineResults.some(r => r.source === 'primary');
+                if (usedPrimary && !usedFallback) activeBackendLabel = 'Cloud Utama Aktif';
+                else if (usedFallback && !usedPrimary) activeBackendLabel = 'Cloud Cadangan Aktif';
+                else activeBackendLabel = 'Dual-Cloud Aktif';
+                updateSyncStatus(true, activeBackendLabel);
+
+                const getVal = (idx, fallbackPrev = 0) => results[idx].value !== null ? results[idx].value : fallbackPrev;
+
+                const nextTotal = getVal(0, cloudState.total);
+                const nextDays = daysMeta.map((d, i) => ({
+                    ...d,
+                    count: getVal(1 + i, cloudState.days[i] ? cloudState.days[i].count : 0)
+                }));
+                const nextDevices = {
+                    mobile: getVal(8, cloudState.devices.mobile),
+                    tablet: getVal(9, cloudState.devices.tablet),
+                    desktop: getVal(10, cloudState.devices.desktop)
+                };
+                const nextBrowsers = {
+                    chrome: getVal(11, cloudState.browsers.chrome),
+                    safari: getVal(12, cloudState.browsers.safari),
+                    firefox: getVal(13, cloudState.browsers.firefox),
+                    other: getVal(14, cloudState.browsers.other)
+                };
+                const nextPages = {
+                    home: getVal(15, cloudState.pages.home),
+                    projects: getVal(16, cloudState.pages.projects),
+                    about: getVal(17, cloudState.pages.about),
+                    contact: getVal(18, cloudState.pages.contact),
+                    other: getVal(19, cloudState.pages.other)
+                };
+
+                if (!isInitialFetch) {
+                    if (nextTotal > cloudState.total) {
+                        highlightCard('kpi-card-total');
+                        showToast(`+${nextTotal - cloudState.total} kunjungan baru di ${site.title}!`, 'success');
+                    }
+                    const prevToday = cloudState.days[6] ? cloudState.days[6].count : 0;
+                    if (nextDays[6].count > prevToday) highlightCard('kpi-card-today');
+                    if (
+                        nextDevices.mobile > cloudState.devices.mobile ||
+                        nextDevices.tablet > cloudState.devices.tablet ||
+                        nextDevices.desktop > cloudState.devices.desktop
+                    ) {
+                        highlightCard('kpi-card-device');
+                    }
+                }
+
+                cloudState = { total: nextTotal, days: nextDays, devices: nextDevices, browsers: nextBrowsers, pages: nextPages };
+                isInitialFetch = false;
+                renderDashboard();
+
+                const nowWib = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                document.getElementById('last-updated').textContent = `${nowWib} WIB`;
+
+                if (manual) showToast(`Data ${site.title} berhasil diperbarui!`, 'success');
+            } finally {
+                if (spinIcon) setTimeout(() => spinIcon.classList.remove('animate-spin'), 300);
+            }
+        }
+
+        function renderDashboard() {
+            const { total, days, devices, browsers, pages } = cloudState;
+
+            document.getElementById('stat-total').textContent = total.toLocaleString('id-ID');
+
+            const todayObj = days[6] || { count: 0, fullLabel: 'Hari ini' };
+            const yesterdayObj = days[5] || { count: 0 };
+            document.getElementById('stat-today').textContent = todayObj.count.toLocaleString('id-ID');
+            document.getElementById('badge-today-date').textContent = todayObj.fullLabel.replace('Hari Ini ', '').replace(/[()]/g, '');
+            document.getElementById('stat-yesterday').textContent = yesterdayObj.count.toLocaleString('id-ID');
+
+            document.getElementById('mini-mobile').textContent = devices.mobile.toLocaleString('id-ID');
+            document.getElementById('mini-tablet').textContent = devices.tablet.toLocaleString('id-ID');
+            document.getElementById('mini-desktop').textContent = devices.desktop.toLocaleString('id-ID');
+
+            const devEntries = [
+                { label: 'HP / Mobile', count: devices.mobile },
+                { label: 'Tablet', count: devices.tablet },
+                { label: 'Laptop / Desktop', count: devices.desktop }
+            ].sort((a, b) => b.count - a.count);
+            document.getElementById('stat-top-device').textContent = devEntries[0].count > 0 ? devEntries[0].label : 'Belum ada';
+
+            const pageEntries = [
+                { key: 'home', name: 'Beranda (/)', count: pages.home },
+                { key: 'projects', name: 'Proyek (/projects)', count: pages.projects },
+                { key: 'about', name: 'Tentang (/about)', count: pages.about },
+                { key: 'contact', name: 'Kontak (/contact)', count: pages.contact },
+                { key: 'other', name: 'Halaman Lain', count: pages.other }
+            ];
+            const sortedPages = [...pageEntries].sort((a, b) => b.count - a.count);
+            if (sortedPages[0].count > 0) {
+                document.getElementById('stat-top-page').textContent = sortedPages[0].name;
+                document.getElementById('stat-top-page-sub').textContent = `${sortedPages[0].count.toLocaleString('id-ID')} kali dibuka`;
+            } else {
+                document.getElementById('stat-top-page').textContent = 'Belum ada';
+                document.getElementById('stat-top-page-sub').textContent = 'Menunggu pengunjung masuk';
+            }
+
+            render7DayTrendChart(days);
+
+            const devSum = devices.mobile + devices.tablet + devices.desktop;
+            const pctMobile = devSum > 0 ? Math.round((devices.mobile / devSum) * 100) : 0;
+            const pctTablet = devSum > 0 ? Math.round((devices.tablet / devSum) * 100) : 0;
+            const pctDesktop = devSum > 0 ? Math.max(0, 100 - pctMobile - pctTablet) : 0;
+
+            document.getElementById('bar-seg-mobile').style.width = `${pctMobile}%`;
+            document.getElementById('bar-seg-tablet').style.width = `${pctTablet}%`;
+            document.getElementById('bar-seg-desktop').style.width = `${pctDesktop}%`;
+
+            document.getElementById('dev-mobile-count').textContent = devices.mobile.toLocaleString('id-ID');
+            document.getElementById('dev-mobile-pct').textContent = `${pctMobile}%`;
+            document.getElementById('dev-tablet-count').textContent = devices.tablet.toLocaleString('id-ID');
+            document.getElementById('dev-tablet-pct').textContent = `${pctTablet}%`;
+            document.getElementById('dev-desktop-count').textContent = devices.desktop.toLocaleString('id-ID');
+            document.getElementById('dev-desktop-pct').textContent = `${pctDesktop}%`;
+
+            renderHorizontalBars('browser-list', [
+                { name: 'Google Chrome', count: browsers.chrome, color: 'bg-emerald-400' },
+                { name: 'Apple Safari', count: browsers.safari, color: 'bg-cyan-400' },
+                { name: 'Mozilla Firefox', count: browsers.firefox, color: 'bg-violet-400' },
+                { name: 'Browser Lainnya', count: browsers.other, color: 'bg-slate-400' }
+            ]);
+
+            const colors = ['bg-emerald-400', 'bg-cyan-400', 'bg-violet-400', 'bg-amber-400', 'bg-slate-400'];
+            renderHorizontalBars('pages-list', pageEntries.map((p, idx) => ({
+                name: p.name, count: p.count, color: colors[idx % colors.length]
+            })));
+        }
+
+        function render7DayTrendChart(days) {
+            const container = document.getElementById('trend-chart-container');
+            const total7Days = days.reduce((acc, d) => acc + d.count, 0);
+            document.getElementById('sum-7-days').textContent = total7Days.toLocaleString('id-ID');
+
+            const maxVal = Math.max(...days.map(d => d.count), 1);
+            const svgWidth = 560, svgHeight = 95, padX = 36, padY = 16;
+            const usableW = svgWidth - padX * 2, usableH = svgHeight - padY * 2;
+
+            const points = days.map((d, i) => ({
+                x: padX + (usableW / (days.length - 1)) * i,
+                y: padY + usableH - ((d.count / maxVal) * usableH),
+                isToday: d.isToday
+            }));
+
+            const polylineStr = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+            const areaStr = `${points[0].x.toFixed(1)},${svgHeight} ${polylineStr} ${points[points.length - 1].x.toFixed(1)},${svgHeight}`;
+            const circlesHtml = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.isToday ? '5' : '3.8'}" fill="${p.isToday ? '#10b981' : '#06b6d4'}" stroke="#0b0f19" stroke-width="2" />`).join('');
+
+            const barsHtml = days.map(d => {
+                const heightPct = d.count > 0 ? Math.max(10, Math.round((d.count / maxVal) * 100)) : 4;
+                const barColor = d.isToday
+                    ? 'bg-gradient-to-t from-emerald-600 to-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
+                    : (d.count > 0 ? 'bg-gradient-to-t from-cyan-600/80 to-cyan-400/90' : 'bg-slate-800');
+                return `
+                    <div class="flex flex-col items-center gap-1.5 flex-1 min-w-0">
+                        <span class="text-[11px] font-display font-bold ${d.isToday ? 'text-emerald-400' : 'text-slate-300'}">${d.count}</span>
+                        <div class="w-full max-w-[34px] h-28 bg-obsidian/80 border border-borderDark rounded-lg p-1 flex items-end justify-center">
+                            <div class="w-full rounded-md transition-all duration-500 ${barColor}" style="height: ${heightPct}%"></div>
+                        </div>
+                        <span class="text-[11px] font-medium truncate max-w-full ${d.isToday ? 'text-emerald-300 font-semibold' : 'text-slate-400'}">${d.shortLabel}</span>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="w-full overflow-hidden mb-3 bg-obsidian/50 border border-borderDark rounded-xl p-2">
+                    <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full h-24 overflow-visible">
+                        <defs>
+                            <linearGradient id="trendAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />
+                                <stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />
+                            </linearGradient>
+                        </defs>
+                        <line x1="${padX}" y1="${padY}" x2="${svgWidth - padX}" y2="${padY}" stroke="#1f2937" stroke-dasharray="4 4" stroke-width="1" />
+                        <line x1="${padX}" y1="${padY + usableH / 2}" x2="${svgWidth - padX}" y2="${padY + usableH / 2}" stroke="#1f2937" stroke-dasharray="4 4" stroke-width="1" />
+                        <polygon points="${areaStr}" fill="url(#trendAreaGrad)" />
+                        <polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}" />
+                        ${circlesHtml}
+                    </svg>
+                </div>
+                <div class="flex items-end justify-between gap-2 pt-1">${barsHtml}</div>
+            `;
+        }
+
+        function renderHorizontalBars(containerId, items) {
+            const container = document.getElementById(containerId);
+            const totalSum = items.reduce((acc, item) => acc + item.count, 0);
+            container.innerHTML = items.map(item => {
+                const pct = totalSum > 0 ? Math.round((item.count / totalSum) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <span class="font-medium text-slate-200">${item.name}</span>
+                            <span class="font-display font-bold text-slate-300">
+                                ${item.count.toLocaleString('id-ID')} <span class="text-slate-500 font-normal">(${pct}%)</span>
+                            </span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-obsidian border border-borderDark overflow-hidden">
+                            <div class="h-full rounded-full ${item.color} transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function downloadDashboardHTML() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'dashboard.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('File dashboard.html berhasil diunduh!', 'success');
+        }
+
+        function updateSyncStatus(isOnline, backendInfo) {
+            const badge = document.getElementById('sync-badge');
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            const serverText = document.getElementById('server-source-text');
+
+            if (isOnline) {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25';
+                dot.className = 'relative w-2 h-2 rounded-full bg-emerald-400 live-pulse';
+                label.textContent = 'LIVE CLOUD SYNC • Auto-refresh 5d';
+                serverText.textContent = backendInfo;
+                serverText.className = 'font-mono text-emerald-400';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/25';
+                dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                label.textContent = 'OFFLINE • Mencoba terhubung ulang...';
+                serverText.textContent = backendInfo;
+                serverText.className = 'font-mono text-rose-400';
+            }
+        }
+
+        function highlightCard(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('metric-updated');
+            void el.offsetWidth;
+            el.classList.add('metric-updated');
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            const colorMap = {
+                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+                info: 'bg-slate-900/95 border-cyan-500/40 text-slate-200'
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${colorMap[type] || colorMap.info}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+            refreshAllCloudStats(false);
+            setInterval(() => refreshAllCloudStats(false), 5000);
+        });
+    </script>
+</body>
+</html>
